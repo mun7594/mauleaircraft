@@ -9,12 +9,21 @@ export type Spec = {
   body: string
   image: string
   alt: string
+  /** Unsplash handle of the photographer, credited in the footer. */
+  credit: string
 }
 
 /**
  * Published figures for the M-7-235 type. Placeholders for a concept build —
  * verify against the airframe's POH and logbooks before this is used to sell
  * anything.
+ *
+ * The photographs are general aviation imagery rather than this airframe, and
+ * are deliberately varied in subject and palette: five renders of the same red
+ * aircraft read as one picture repeated. They are self-hosted rather than
+ * hotlinked, so the section has no third-party runtime dependency. Every image
+ * was checked by eye before being committed — the alt text on stock search
+ * results is frequently wrong.
  */
 export const SPECS: Spec[] = [
   {
@@ -24,8 +33,9 @@ export const SPECS: Spec[] = [
     value: '235',
     unit: 'hp',
     body: 'Lycoming O-540. Six cylinders, normally aspirated, 541 cubic inches, turning a constant-speed three-blade propeller. Factory remanufactured in 2019.',
-    image: '/specs/powerplant.webp',
-    alt: 'Close view of the aircraft nose, cowling and three-blade propeller',
+    image: '/specs/photo-powerplant.webp',
+    alt: 'Three-blade propeller and polished engine cowling of a parked aircraft',
+    credit: 'andrewruiz',
   },
   {
     id: 'shortfield',
@@ -34,8 +44,9 @@ export const SPECS: Spec[] = [
     value: '610',
     unit: 'ft ground roll',
     body: 'The reason this airframe exists. 1,180 ft over a 50 ft obstacle, and it lands shorter than it takes off. Gravel bar, grass strip, or a road nobody paved.',
-    image: '/specs/shortfield.webp',
-    alt: 'Close view of the main landing gear and oversized tundra tyre',
+    image: '/specs/photo-shortfield.webp',
+    alt: 'High-wing light aircraft on a gravel strip with a pilot sitting in the open doorway',
+    credit: 'jaredwatney',
   },
   {
     id: 'useful-load',
@@ -44,8 +55,9 @@ export const SPECS: Spec[] = [
     value: '1,010',
     unit: 'lb',
     body: '2,500 lb gross against 1,490 lb empty. Four seats, 70 gallons usable, and still room for everything you came with.',
-    image: '/specs/useful-load.webp',
-    alt: 'Side view of the cabin doors and four-seat interior through the windows',
+    image: '/specs/photo-useful-load.webp',
+    alt: 'Light aircraft cockpit showing the instrument panel, yoke and front seats',
+    credit: 'lebrom390',
   },
   {
     id: 'cruise',
@@ -54,8 +66,9 @@ export const SPECS: Spec[] = [
     value: '134',
     unit: 'kt · 700 nm',
     body: 'Seventy-five percent power at 8,000 ft. Range quoted on full tanks with standard reserves — enough to make the trip in one go.',
-    image: '/specs/cruise.webp',
-    alt: 'View along the wing towards the tail, showing struts and control surfaces',
+    image: '/specs/photo-cruise.webp',
+    alt: 'Single-engine high-wing aircraft in flight above a lake with mountains beyond',
+    credit: 'alpenair',
   },
   {
     id: 'stall',
@@ -64,7 +77,8 @@ export const SPECS: Spec[] = [
     value: '40',
     unit: 'kt flaps down',
     body: 'What makes every other number on this list real. The margin the short-field figures are built on, and the reason it will go where it goes.',
-    image: '/specs/stall.webp',
-    alt: 'Full side profile of the aircraft showing the Maule and NYGS markings',
+    image: '/specs/photo-stall.webp',
+    alt: 'Yellow and red light aircraft lifting off from a grass strip',
+    credit: 'wvrede',
   },
 ]
