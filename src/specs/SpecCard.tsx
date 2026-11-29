@@ -43,7 +43,8 @@ export function SpecCard({
         'flex flex-col border border-white/10 bg-surface/80 p-5 backdrop-blur-sm md:p-6',
         flat
           ? 'w-full'
-          : 'absolute top-1/2 left-1/2 w-[clamp(13rem,64vw,17rem)] -translate-x-1/2 -translate-y-1/2',
+          : // Phone width stays as it was; large screens get a wider face.
+            'absolute top-1/2 left-1/2 w-[clamp(13rem,64vw,17rem)] -translate-x-1/2 -translate-y-1/2 lg:w-[22rem]',
       ].join(' ')}
     >
       <div className="flex items-baseline justify-between">

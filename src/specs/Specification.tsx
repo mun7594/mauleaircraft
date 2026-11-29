@@ -134,7 +134,14 @@ export function Specification() {
             the headline leaves empty, and gives the rotation somewhere to
             register other than the ring itself.
           */}
-          <div className="pointer-events-none absolute inset-y-0 left-0 hidden items-center lg:flex">
+          {/*
+            `inset-0`, not `inset-y-0 left-0`. Without a right edge the box
+            shrink-wraps its contents, and the `.content` container inside then
+            resolves its padding against that narrow box instead of the
+            viewport — putting the readout outside the shared content edge that
+            every other section lines up to.
+          */}
+          <div className="pointer-events-none absolute inset-0 hidden items-center lg:flex">
             <div className="content">
               <p
                 ref={bigIndex}
@@ -163,7 +170,9 @@ export function Specification() {
           <div className="absolute inset-0 [perspective:2200px]">
             <div
               ref={ring}
-              className="absolute inset-0 [--ring-r:13rem] [transform-style:preserve-3d] md:[--ring-r:20rem]"
+              // Radius opens up with the card, so the wider faces do not crowd
+              // their neighbours on the ring.
+              className="absolute inset-0 [--ring-r:13rem] [transform-style:preserve-3d] md:[--ring-r:20rem] lg:[--ring-r:24rem]"
             >
               {SPECS.map((spec, i) => (
                 <SpecCard key={spec.id} spec={spec} i={i} step={STEP} />
