@@ -208,6 +208,30 @@
   .compare--responsive { --cmp-ratio: 2 / 1; }
 }
 
+/* Fills the height its flex parent leaves over, instead of claiming a height
+   from an aspect ratio. This is what keeps the whole section inside one
+   viewport at any window height — no ratio arithmetic to get wrong. */
+.compare--fill {
+  aspect-ratio: auto;
+  flex: 1 1 0%;
+  min-height: 0;
+}
+
+/* Scroll owns the split, so nothing here is grabbable. */
+.compare--static,
+.compare--static .compare__handle {
+  cursor: default;
+}
+
+/* On a short window the whole airframe panel still has to fit one viewport,
+   and the squeeze lands on the photograph. The intro is the one piece the
+   section can lose — the heading and the chips already say what it is. */
+@media (max-height: 700px) {
+  .airframe-intro {
+    display: none;
+  }
+}
+
 .compare__layer {
   position: absolute;
   inset: 0;

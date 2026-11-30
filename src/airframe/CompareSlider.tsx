@@ -30,6 +30,15 @@ type Props = {
   ratio?: string
   className?: string
   ariaLabel?: string
+  /**
+   * False when something else owns the split — the airframe section drives it
+   * from scroll position. Pointer dragging and scroll control cannot coexist:
+   * the divider would snap back to the scroll position the instant you moved
+   * the page after a drag.
+   */
+  interactive?: boolean
+  /** Lets a parent reach the stage to write `--split` itself. */
+  stageRef?: React.RefObject<HTMLDivElement | null>
 }
 
 export function CompareSlider({
@@ -42,11 +51,22 @@ export function CompareSlider({
   ratio,
   className = '',
   ariaLabel = 'Drag to compare the before and after images',
+  interactive = true,
+  stageRef,
 }: Props) {
-  const stage = useRef<HTMLDivElement>(null)
+  const internalStage = useRef<HTMLDivElement>(null)
+  const stage = stageRef ?? internalStage
   const handle = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    const el = stage.current
+    if (!el) return
+    // Whoever owns the split still needs the opening position set once.
+    el.style.setProperty('--split', start + '%')
+  }, [stage, start])
+
+  useEffect(() => {
+    if (!interactive) return
     const el = stage.current
     const knob = handle.current
     if (!el || !knob) return
@@ -162,7 +182,7 @@ export function CompareSlider({
       cancelAnimationFrame(raf)
       clearTimeout(timer)
     }
-  }, [start])
+  }, [interactive, stage, start])
 
   return (
     <div
@@ -189,11 +209,18 @@ export function CompareSlider({
       <div
         ref={handle}
         className="compare__handle"
-        role="slider"
-        tabIndex={0}
-        aria-label={ariaLabel}
-        aria-valuemin={0}
-        aria-valuemax={100}
+        // Only a control when it can actually be operated. Scroll-driven, it
+        // is an indicator, and announcing a slider nobody can move is worse
+        // than announcing nothing — both images carry alt text regardless.
+        {...(interactive
+          ? {
+              role: 'slider' as const,
+              tabIndex: 0,
+              'aria-label': ariaLabel,
+              'aria-valuemin': 0,
+              'aria-valuemax': 100,
+            }
+          : { 'aria-hidden': true })}
       >
         <svg viewBox="0 0 30 30" aria-hidden="true">
           <path d="M12 9 L6 15 L12 21" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
