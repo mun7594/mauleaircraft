@@ -226,6 +226,91 @@
     radial-gradient(90% 40% at 50% 104%, rgba(74, 10, 15, 0.6) 0%, rgba(8, 8, 10, 0) 72%);
 }
 
+/* ---- Contact scope ------------------------------------------------------ */
+/* A slow sweep beside the primary CTA. Everything here is CSS: the blip's
+   flash is timed against the sweep's period rather than synced in JavaScript,
+   so the two cannot drift apart and nothing runs a frame loop for it.
+
+   `--radar-period` is the single timing source. `--radar-bearing` is where the
+   field sits, in degrees from twelve o'clock; the blip lights at that fraction
+   of the cycle, which is the detail that makes the sweep look like it is
+   actually finding something. */
+.radar {
+  --radar-period: 5s;
+  --radar-bearing: 54;
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.radar__sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  /* Bright edge at 360deg so it leads the clockwise rotation and the tail
+     falls away behind it. Built the other way round, the sweep appears to
+     drag its bright edge backwards. */
+  background: conic-gradient(
+    from 0deg,
+    rgba(225, 29, 42, 0) 0deg,
+    rgba(225, 29, 42, 0) 292deg,
+    rgba(225, 29, 42, 0.28) 352deg,
+    rgba(255, 90, 80, 0.6) 360deg
+  );
+  animation: radar-sweep var(--radar-period) linear infinite;
+}
+
+@keyframes radar-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.radar__blip,
+.radar__ping {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.radar__blip {
+  animation: radar-blip var(--radar-period) linear infinite;
+}
+
+.radar__ping {
+  animation: radar-ping var(--radar-period) linear infinite;
+}
+
+/* 15% of the cycle is 54deg of 360 — the moment the sweep crosses the field. */
+@keyframes radar-blip {
+  0%, 14% { opacity: 0.2; }
+  15% { opacity: 1; }
+  55% { opacity: 0.55; }
+  100% { opacity: 0.2; }
+}
+
+@keyframes radar-ping {
+  0%, 14% { opacity: 0; transform: scale(0.4); }
+  15% { opacity: 0.7; transform: scale(0.4); }
+  45% { opacity: 0; transform: scale(2.6); }
+  100% { opacity: 0; transform: scale(2.6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Parked just past the field, so it reads as a scope that has already found
+     it rather than one that is broken. */
+  .radar__sweep {
+    animation: none;
+    transform: rotate(calc(var(--radar-bearing) * 1deg + 6deg));
+  }
+  .radar__blip {
+    animation: none;
+    opacity: 1;
+  }
+  .radar__ping {
+    animation: none;
+    opacity: 0;
+  }
+}
+
 /* ---- Before / after compare slider ------------------------------------- */
 /* Ported from the standalone before-after-slider component, retheme only:
    site tokens in place of its blue, mono type, square corners. */

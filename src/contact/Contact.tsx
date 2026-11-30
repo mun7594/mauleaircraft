@@ -1,3 +1,5 @@
+import { Radar } from './Radar'
+
 /**
  * Closing section and the page's one real conversion point.
  *
@@ -44,50 +46,42 @@ export function Contact() {
             </p>
 
             <div className="mt-9 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center md:mt-11 md:gap-4">
-          <a
-            href={`mailto:${EMAIL}?subject=Maule%20M-7-235%20%C2%B7%20viewing%20enquiry`}
-            className="cta-primary inline-flex items-center justify-center gap-3 px-7 py-4 font-mono text-[0.7rem] tracking-[0.18em] text-bone uppercase sm:flex-none md:px-9"
-          >
-            Arrange a viewing
-            <svg
-              aria-hidden="true"
-              width="13"
-              height="13"
-              viewBox="0 0 13 13"
-              fill="none"
-              className="translate-y-px"
-            >
-              <path
-                d="M1 6.5h11M7 1.5l5 5-5 5"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                strokeLinecap="square"
-              />
-            </svg>
-          </a>
+              <a
+                href={`mailto:${EMAIL}?subject=Maule%20M-7-235%20%C2%B7%20viewing%20enquiry`}
+                className="cta-primary inline-flex items-center justify-center gap-3 px-7 py-4 font-mono text-[0.7rem] tracking-[0.18em] text-bone uppercase sm:flex-none md:px-9"
+              >
+                Arrange a viewing
+                <svg
+                  aria-hidden="true"
+                  width="13"
+                  height="13"
+                  viewBox="0 0 13 13"
+                  fill="none"
+                  className="translate-y-px"
+                >
+                  <path
+                    d="M1 6.5h11M7 1.5l5 5-5 5"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    strokeLinecap="square"
+                  />
+                </svg>
+              </a>
 
-          <a
-            href={`tel:${PHONE.replace(/\s/g, '')}`}
-            className="cta-ghost inline-flex items-center justify-center px-7 py-4 font-mono text-[0.7rem] tracking-[0.18em] text-bone uppercase sm:flex-none md:px-9"
-          >
-            {PHONE}
-          </a>
+              <a
+                href={`tel:${PHONE.replace(/\s/g, '')}`}
+                className="cta-ghost inline-flex items-center justify-center px-7 py-4 font-mono text-[0.7rem] tracking-[0.18em] text-bone uppercase sm:flex-none md:px-9"
+              >
+                {PHONE}
+              </a>
             </div>
           </div>
 
-          {/* The page opens on this aircraft turning; it should close on it
-              too. Rendered from the same model at a hero-like angle, on
-              transparency, so the section's glow reads behind it. */}
+          {/* A scope rather than a fourth portrait of the aircraft. The page
+              has already shown this machine from every angle; what the closing
+              section wants is a sense that the field is live and findable. */}
           <div className="order-first lg:order-last">
-            <img
-              src="/contact/aircraft.webp"
-              alt="The Maule M-7-235 in three-quarter view"
-              width={1100}
-              height={825}
-              loading="lazy"
-              decoding="async"
-              className="mx-auto block w-full max-w-[32rem] lg:max-w-none"
-            />
+            <Radar label="KBOI" />
           </div>
         </div>
 
