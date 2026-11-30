@@ -125,7 +125,11 @@ export function Avionics() {
 
       ScrollTrigger.create({
         trigger: el,
-        start: 'top 72%',
+        // The instruments sit well below the heading, so the section's top
+        // crossing the fold is far too early — the whole 2.4s sequence would
+        // play out before a single gauge was on screen. Wait until the panel
+        // itself is in view.
+        start: 'top 45%',
         once: true,
         onEnter: () => tl.play(),
       })
