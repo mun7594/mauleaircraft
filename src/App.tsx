@@ -2,6 +2,7 @@ import { Hero } from './hero/Hero'
 import { Specification } from './specs/Specification'
 import { Airframe } from './airframe/Airframe'
 import { AirframeVideo } from './airframe/AirframeVideo'
+import { Avionics } from './avionics/Avionics'
 import { SPECS } from './specs/specData'
 
 export default function App() {
@@ -11,6 +12,7 @@ export default function App() {
       <Specification />
       <Airframe />
       <AirframeVideo />
+      <Avionics />
 
       <footer className="border-t border-white/8 bg-void py-8">
         <div className="content flex flex-wrap items-start justify-between gap-6">
