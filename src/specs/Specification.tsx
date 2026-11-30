@@ -128,9 +128,9 @@ export function Specification() {
       <section className="sticky top-0 flex h-[100dvh] flex-col overflow-hidden bg-void">
         <span className="glow-spec" aria-hidden="true" />
 
-        <div className="pt-[clamp(3.5rem,9vh,6rem)]">{heading}</div>
+        <div className="relative z-10 pt-[clamp(3.5rem,9vh,6rem)]">{heading}</div>
 
-        <div className="relative flex-1">
+        <div className="relative z-10 flex-1">
           {/*
             Readout for the card currently facing the viewer. Fills the column
             the headline leaves empty, and gives the rotation somewhere to
@@ -183,7 +183,7 @@ export function Specification() {
           </div>
         </div>
 
-        <div className="content pb-[clamp(2rem,6vh,3.5rem)]">
+        <div className="content relative z-10 pb-[clamp(2rem,6vh,3.5rem)]">
           <div className="flex items-center justify-between gap-6">
             <div ref={dots} className="flex items-center gap-2.5">
               {SPECS.map((spec, i) => (

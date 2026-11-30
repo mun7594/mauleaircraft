@@ -174,30 +174,56 @@
    Both sit on a negative z-index so they clear the section background but stay
    behind its content without every child needing a stacking order. */
 
+/* `z-index: 0`, not -1. A negative index only paints behind sibling content
+   when the parent establishes a stacking context — and a plain
+   `position: relative` with `z-index: auto` does not. The glow then drops
+   behind the section's own background and disappears entirely, which is what
+   happened to the contact section. The specification and statement glows were
+   only visible by accident, because their parents happen to be sticky.
+   At 0 the glow clears the background everywhere, and the content above it
+   carries `relative z-10`. */
 .glow-spec,
-.glow-statement {
+.glow-statement,
+.glow-contact {
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
 }
 
-/* Light pooling low and wide, under the carousel, plus a small lift behind
-   the heading so the top-left corner is not dead. */
+/* Each is a hot core stacked on a broad falloff rather than one flat wash.
+   A single gradient at this size reads as haze; a tight bright centre with a
+   wide spill reads as a light source. The layers composite, so the peak is
+   higher than any one stop. */
+
+/* Light pooling low and wide, under the carousel, plus a lift behind the
+   heading so the top-left corner is not dead. */
 .glow-spec {
   background:
-    radial-gradient(68% 44% at 50% 74%, rgba(225, 29, 42, 0.17) 0%, rgba(225, 29, 42, 0) 70%),
-    radial-gradient(34% 26% at 16% 24%, rgba(225, 29, 42, 0.09) 0%, rgba(225, 29, 42, 0) 74%);
+    radial-gradient(30% 20% at 50% 76%, rgba(255, 72, 68, 0.3) 0%, rgba(225, 29, 42, 0) 72%),
+    radial-gradient(72% 50% at 50% 74%, rgba(225, 29, 42, 0.3) 0%, rgba(225, 29, 42, 0) 72%),
+    radial-gradient(40% 30% at 15% 22%, rgba(225, 29, 42, 0.2) 0%, rgba(225, 29, 42, 0) 74%);
 }
 
 /* Runs corner to corner rather than pooling, so it reads as a different light
    to the carousel's. Deliberately *not* centred behind the clip — the video is
    opaque and swallowed it whole there. These sit in the open space below the
-   clip and above the sentence, where there is actually something to light. */
+   clip and above the sentence, where there is something to light. */
 .glow-statement {
   background:
-    radial-gradient(56% 66% at 94% 88%, rgba(225, 29, 42, 0.22) 0%, rgba(225, 29, 42, 0) 68%),
-    radial-gradient(42% 50% at 6% 10%, rgba(225, 29, 42, 0.13) 0%, rgba(225, 29, 42, 0) 70%);
+    radial-gradient(26% 30% at 94% 86%, rgba(255, 72, 68, 0.3) 0%, rgba(225, 29, 42, 0) 70%),
+    radial-gradient(60% 70% at 94% 88%, rgba(225, 29, 42, 0.32) 0%, rgba(225, 29, 42, 0) 70%),
+    radial-gradient(46% 54% at 5% 9%, rgba(225, 29, 42, 0.24) 0%, rgba(225, 29, 42, 0) 72%);
+}
+
+/* Lit from above, so the closing section reads as a different light again —
+   the carousel pools low, the statement runs diagonally, this one comes down
+   over the heading. */
+.glow-contact {
+  background:
+    radial-gradient(28% 22% at 50% 14%, rgba(255, 72, 68, 0.3) 0%, rgba(225, 29, 42, 0) 72%),
+    radial-gradient(70% 52% at 50% 16%, rgba(225, 29, 42, 0.3) 0%, rgba(225, 29, 42, 0) 72%),
+    radial-gradient(90% 40% at 50% 104%, rgba(74, 10, 15, 0.6) 0%, rgba(8, 8, 10, 0) 72%);
 }
 
 /* ---- Before / after compare slider ------------------------------------- */

@@ -98,7 +98,7 @@ export function AirframeStatement() {
       >
         <span className="glow-statement" aria-hidden="true" />
 
-        <div className="content relative grid w-full items-center gap-10 lg:grid-cols-2 lg:gap-16">
+        <div className="content relative z-10 grid w-full items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <p className="max-w-[20ch] text-[clamp(1.7rem,3.6vw,3rem)] leading-[1.2] font-bold tracking-[-0.015em] text-bone lg:max-w-none">
             {words.map((word, i) => (
               <span key={`${word}-${i}`} data-word>
