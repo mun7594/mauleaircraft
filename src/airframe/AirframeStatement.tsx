@@ -14,6 +14,18 @@ const SPREAD = 4
 
 const DIM = 0.16
 
+/**
+ * Extra scroll the reveal is spread over, on top of the sticky viewport.
+ * This is the slowness dial — raise it and the same words take longer.
+ *
+ * It exists because an unpinned reveal has a hard ceiling: the text scrolls
+ * with the page, so the travel cannot exceed the span over which the sentence
+ * is on screen at all. Pushing past that put the final words below the fold —
+ * genuinely slower, but you could no longer watch it finish. Holding the
+ * column still removes the ceiling.
+ */
+const TRAVEL_DVH = 95
+
 export function AirframeStatement() {
   const [still] = useState(prefersReducedMotion)
   const root = useRef<HTMLElement>(null)
@@ -49,17 +61,11 @@ export function AirframeStatement() {
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: el,
-        // Measured against the section's *top* at both ends rather than its
-        // bottom. Ending on `bottom` tied the travel to the section's height,
-        // and since this section is shorter than the viewport that gave only a
-        // few hundred pixels — the sentence was finished before the section was
-        // even fully on screen.
-        //
-        // Starts past halfway up, so the section is already well on screen
-        // before the first word lights, and runs on past the top so most of
-        // the sentence is read while it sits in the middle of the view.
-        start: 'top 55%',
-        end: 'top -20%',
+        // The runway is the whole trigger now. The column inside is sticky, so
+        // every pixel of this range is spent revealing with the sentence held
+        // in view — none of it is lost to the text travelling off screen.
+        start: 'top top',
+        end: 'bottom bottom',
         scrub: 0.4,
         animation: gsap.to(progress, {
           p: 1,
@@ -78,20 +84,31 @@ export function AirframeStatement() {
   return (
     <section
       ref={root}
-      className="relative border-t border-white/8 bg-void py-[clamp(4rem,11vh,7.5rem)]"
+      className="relative border-t border-white/8 bg-void"
+      // Reduced motion needs no runway: there is no reveal to scroll through,
+      // so the section collapses to its content.
+      style={still ? undefined : { height: `calc(100dvh + ${TRAVEL_DVH}dvh)` }}
     >
-      <div className="content grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-        <p className="max-w-[20ch] text-[clamp(1.7rem,3.6vw,3rem)] leading-[1.25] text-bone lg:max-w-none">
-          {words.map((word, i) => (
-            <span key={`${word}-${i}`} data-word className="transition-none">
-              {word}
-              {i < words.length - 1 ? ' ' : ''}
-            </span>
-          ))}
-        </p>
+      <div
+        className={
+          still
+            ? 'py-[clamp(4rem,11vh,7.5rem)]'
+            : 'sticky top-0 flex h-[100dvh] items-center overflow-hidden'
+        }
+      >
+        <div className="content grid w-full items-center gap-10 lg:grid-cols-2 lg:gap-16">
+          <p className="max-w-[20ch] text-[clamp(1.7rem,3.6vw,3rem)] leading-[1.2] font-bold tracking-[-0.015em] text-bone lg:max-w-none">
+            {words.map((word, i) => (
+              <span key={`${word}-${i}`} data-word>
+                {word}
+                {i < words.length - 1 ? ' ' : ''}
+              </span>
+            ))}
+          </p>
 
-        <div className="lg:order-last">
-          <AirframeVideo />
+          <div className="lg:order-last">
+            <AirframeVideo />
+          </div>
         </div>
       </div>
     </section>

@@ -5,6 +5,9 @@
 @import '@fontsource/big-shoulders-display/latin-800';
 @import '@fontsource/inter/latin-400';
 @import '@fontsource/inter/latin-500';
+/* 700 is a real cut, not a synthesised one — the browser would otherwise fake
+   bold by smearing the 400, which looks muddy at the statement's size. */
+@import '@fontsource/inter/latin-700';
 @import '@fontsource/roboto-mono/latin-500';
 
 @theme {
