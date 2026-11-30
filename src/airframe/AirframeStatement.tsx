@@ -7,10 +7,10 @@ import { prefersReducedMotion } from '../hero/heroState'
 gsap.registerPlugin(ScrollTrigger)
 
 const STATEMENT =
-  'Every tube in this fuselage was cut, mitred and welded by hand, the whole frame primed inside and out against the weather, then covered in fabric that was stitched on, heat shrunk and doped coat after coat until it drew tight enough to ring under a knuckle.'
+  'Every tube cut, mitred and welded by hand, then wrapped in fabric drawn tight enough to ring under a knuckle.'
 
 /** How many words are mid-transition at once. Higher reads softer. */
-const SPREAD = 6
+const SPREAD = 4
 
 const DIM = 0.16
 
@@ -49,12 +49,18 @@ export function AirframeStatement() {
     const ctx = gsap.context(() => {
       ScrollTrigger.create({
         trigger: el,
-        // Reads while the section crosses the middle of the screen, so the
-        // sentence finishes about when it is centred rather than when it
-        // leaves.
-        start: 'top 78%',
-        end: 'bottom 72%',
-        scrub: 0.3,
+        // Measured against the section's *top* at both ends rather than its
+        // bottom. Ending on `bottom` tied the travel to the section's height,
+        // and since this section is shorter than the viewport that gave only a
+        // few hundred pixels — the sentence was finished before the section was
+        // even fully on screen.
+        //
+        // Starts past halfway up, so the section is already well on screen
+        // before the first word lights, and runs on past the top so most of
+        // the sentence is read while it sits in the middle of the view.
+        start: 'top 55%',
+        end: 'top -20%',
+        scrub: 0.4,
         animation: gsap.to(progress, {
           p: 1,
           ease: 'none',
@@ -75,7 +81,7 @@ export function AirframeStatement() {
       className="relative border-t border-white/8 bg-void py-[clamp(4rem,11vh,7.5rem)]"
     >
       <div className="content grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-        <p className="max-w-[26ch] text-[clamp(1.25rem,2.3vw,1.9rem)] leading-[1.45] text-bone lg:max-w-none">
+        <p className="max-w-[20ch] text-[clamp(1.7rem,3.6vw,3rem)] leading-[1.25] text-bone lg:max-w-none">
           {words.map((word, i) => (
             <span key={`${word}-${i}`} data-word className="transition-none">
               {word}
