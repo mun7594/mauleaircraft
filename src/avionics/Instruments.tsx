@@ -35,9 +35,9 @@ function Hub() {
  * The timeline reads both angles off the element, so the face and the
  * animation cannot drift apart.
  */
-function Needle({ to, from }: { to: number; from: number }) {
+function Needle({ to, from, drift }: { to: number; from: number; drift: number }) {
   return (
-    <g data-av="needle" data-angle={to} data-from={from} className="origin-center">
+    <g data-av="needle" data-angle={to} data-from={from} data-drift={drift} className="origin-center">
       <path d="M100 26 L104.5 100 L100 108 L95.5 100 Z" className="fill-bone" />
       <path d="M100 100 L103 100 L100 124 L97 100 Z" className="fill-bone/35" />
     </g>
@@ -83,6 +83,8 @@ type DialProps = {
   startAngle?: number
   sweep?: number
   label?: (v: number) => string
+  /** Degrees the needle wanders either side of its indication once live. */
+  drift?: number
 }
 
 /** Airspeed and altimeter: a fixed face with one rotating needle. */
@@ -97,6 +99,7 @@ export function Dial({
   startAngle = -135,
   sweep = 270,
   label = (v) => String(v),
+  drift = 6,
 }: DialProps) {
   const ticks = ticksFor(min, max, majorStep, minorStep, startAngle, sweep, label)
   const to = startAngle + ((value - min) / (max - min)) * sweep
@@ -132,7 +135,7 @@ export function Dial({
           </g>
         )
       })}
-      <Needle to={to} from={startAngle} />
+      <Needle to={to} from={startAngle} drift={drift} />
       <Hub />
     </InstrumentFrame>
   )

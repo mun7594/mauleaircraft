@@ -76,43 +76,6 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 md:flex-row md:items-center md:justify-between">
-          <p className="font-mono text-[0.58rem] tracking-[0.2em] text-muted/60 uppercase">
-            Concept piece · Figures are placeholders
-          </p>
-
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            {/* CC BY 4.0 is an attribution licence — this line is a condition
-                of using the model, not a courtesy, so it stays. */}
-            <p className="font-mono text-[0.58rem] tracking-[0.14em] text-muted/50">
-              Model{' '}
-              <a
-                className="underline underline-offset-4 transition-colors hover:text-muted"
-                href="https://sketchfab.com/ismael.tharin"
-                target="_blank"
-                rel="noreferrer"
-              >
-                ismael.tharin
-              </a>{' '}
-              ·{' '}
-              <a
-                className="underline underline-offset-4 transition-colors hover:text-muted"
-                href="http://creativecommons.org/licenses/by/4.0/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                CC BY 4.0
-              </a>
-            </p>
-
-            <a
-              href="#top"
-              className="font-mono text-[0.58rem] tracking-[0.2em] text-muted/60 uppercase transition-colors hover:text-bone"
-            >
-              Back to top ↑
-            </a>
-          </div>
-        </div>
       </div>
     </footer>
   )

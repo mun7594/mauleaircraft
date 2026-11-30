@@ -123,6 +123,70 @@ export function Avionics() {
         if (status) status.textContent = 'Ready'
       }, undefined, 2.3)
 
+      /**
+       * Once the panel is up, all four instruments stay alive rather than
+       * freezing on their indications.
+       *
+       * This is a live panel, not a repeating boot: cycling the whole power-on
+       * would read as an avionics stack rebooting every few seconds. Each
+       * instrument instead wanders a little either side of what it already
+       * reads, which is what they actually do in the air.
+       *
+       * The periods are deliberately mismatched and non-multiples, so the four
+       * never line up into a single visible pulse.
+       */
+      const goLive = () => {
+        needles.forEach((n, i) => {
+          const base = Number(n.dataset.angle)
+          const amp = Number(n.dataset.drift ?? 6)
+          gsap.fromTo(
+            n,
+            { rotation: base - amp, svgOrigin: '100 100' },
+            {
+              rotation: base + amp,
+              svgOrigin: '100 100',
+              duration: 3.1 + i * 1.3,
+              ease: 'sine.inOut',
+              repeat: -1,
+              yoyo: true,
+            },
+          )
+        })
+
+        gsap.fromTo(
+          '[data-av="card"]',
+          { rotation: -INDICATION.heading - 5, svgOrigin: '100 100' },
+          {
+            rotation: -INDICATION.heading + 5,
+            svgOrigin: '100 100',
+            duration: 7.4,
+            ease: 'sine.inOut',
+            repeat: -1,
+            yoyo: true,
+          },
+        )
+
+        gsap.fromTo(
+          '[data-av="horizon"]',
+          {
+            rotation: INDICATION.bank - 3.5,
+            y: INDICATION.pitch * 2.2 - 4,
+            svgOrigin: '100 100',
+          },
+          {
+            rotation: INDICATION.bank + 3.5,
+            y: INDICATION.pitch * 2.2 + 4,
+            svgOrigin: '100 100',
+            duration: 5.3,
+            ease: 'sine.inOut',
+            repeat: -1,
+            yoyo: true,
+          },
+        )
+      }
+
+      tl.call(goLive, undefined, 2.5)
+
       ScrollTrigger.create({
         trigger: el,
         // The instruments sit well below the heading, so the section's top
@@ -181,6 +245,8 @@ export function Avionics() {
               value={INDICATION.airspeed}
               majorStep={20}
               minorStep={10}
+              // About six knots either side.
+              drift={10}
             />
           </div>
           <div data-av="face" className="opacity-25">
@@ -197,6 +263,8 @@ export function Avionics() {
               minorStep={0.5}
               startAngle={0}
               sweep={360}
+              // Roughly a hundred feet either side.
+              drift={4}
             />
           </div>
           <div data-av="face" className="opacity-25">
