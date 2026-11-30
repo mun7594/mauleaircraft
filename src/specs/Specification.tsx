@@ -126,6 +126,8 @@ export function Specification() {
     // Runway supplies the scroll distance; the panel inside sticks to the top.
     <div ref={runway} id="specification" className="relative h-[420dvh] border-t border-white/8">
       <section className="sticky top-0 flex h-[100dvh] flex-col overflow-hidden bg-void">
+        <span className="glow-spec" aria-hidden="true" />
+
         <div className="pt-[clamp(3.5rem,9vh,6rem)]">{heading}</div>
 
         <div className="relative flex-1">
