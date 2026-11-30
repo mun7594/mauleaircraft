@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Before / After slider — reusable component</title>
+
+<!-- ============================================================
+     BEFORE / AFTER COMPARISON SLIDER
+     Extracted from the Autonox detailing page (built as "Sable & Chrome").
+
+     Zero dependencies. Works with mouse, touch and keyboard.
+     Supports any number of instances on one page.
+
+     TO USE: copy the three marked blocks — CSS, HTML, JS.
+     ============================================================ -->
+
+<style>
+/* ===== demo page chrome — DO NOT COPY ===== */
+body{margin:0;background:#0A0B0D;color:#E6E9ED;
+     font:15px/1.6 "Space Grotesk",system-ui,sans-serif;padding:40px 24px}
+.demo{max-width:1100px;margin:0 auto 64px}
+.demo h1{font-size:20px;font-weight:500;margin:0 0 6px}
+.demo p{color:#9BA3AD;margin:0 0 20px;font-size:14px}
+.demo--split{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:800px){.demo--split{grid-template-columns:1fr}}
+
+/* ===== ① COMPONENT CSS — COPY FROM HERE ===== */
+.compare{
+  /* --- theme these --- */
+  --cmp-accent:#5CC8E0;                     /* handle hover / focus ring  */
+  --cmp-bar:#E6E9ED;                        /* divider line               */
+  --cmp-icon:#E6E9ED;                       /* chevron colour             */
+  --cmp-label:#9BA3AD;                      /* BEFORE / AFTER + hint text */
+  --cmp-chip-bg:rgba(10,11,13,.55);         /* label chip background      */
+  --cmp-chip-br:rgba(230,233,237,.18);      /* label chip border          */
+  --cmp-handle-bg:rgba(10,11,13,.40);
+  --cmp-handle-br:rgba(230,233,237,.60);
+  --cmp-radius:0px;
+  --cmp-ratio:4/5;                          /* or set an explicit height  */
+  --cmp-font:ui-monospace,"JetBrains Mono",SFMono-Regular,monospace;
+
+  --split:52%;                              /* runtime value — JS owns it */
+  position:relative;overflow:hidden;
+  aspect-ratio:var(--cmp-ratio);
+  border-radius:var(--cmp-radius);
+  background:#141619;
+  cursor:ew-resize;
+  touch-action:pan-y;                       /* vertical scroll still works */
+  -webkit-user-select:none;user-select:none;
+}
+.compare__layer{position:absolute;inset:0}
+.compare__layer img{width:100%;height:100%;object-fit:cover;display:block;
+                    pointer-events:none;-webkit-user-drag:none}
+/* the BEFORE layer sits on top and is clipped to the split position */
+.compare__before{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+
+.compare__chip{
+  position:absolute;top:18px;z-index:2;
+  font-family:var(--cmp-font);font-size:10px;letter-spacing:.22em;text-transform:uppercase;
+  padding:6px 10px;border:1px solid var(--cmp-chip-br);background:var(--cmp-chip-bg);
+  backdrop-filter:blur(6px);color:var(--cmp-label);pointer-events:none;
+}
+.compare__chip--before{left:18px}
+.compare__chip--after{right:18px}
+
+.compare__bar{
+  position:absolute;top:0;bottom:0;left:var(--split);width:1px;z-index:2;
+  background:var(--cmp-bar);box-shadow:0 0 22px rgba(230,233,237,.45);pointer-events:none;
+}
+.compare__handle{
+  position:absolute;top:50%;left:var(--split);z-index:3;
+  width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;
+  border:1px solid var(--cmp-handle-br);background:var(--cmp-handle-bg);
+  backdrop-filter:blur(8px);display:grid;place-items:center;
+  cursor:grab;touch-action:none;                 /* handle owns its gesture */
+  transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,background .3s;
+}
+.compare__handle:hover,
+.compare__handle:focus-visible{transform:scale(1.08);border-color:var(--cmp-accent)}
+.compare__handle:focus-visible{outline:2px solid var(--cmp-accent);outline-offset:4px}
+.compare.is-dragging .compare__handle{cursor:grabbing;transform:scale(.94)}
+.compare__handle svg{width:30px;height:30px;color:var(--cmp-icon);pointer-events:none}
+
+.compare__hint{
+  position:absolute;top:calc(50% + 46px);left:var(--split);z-index:3;
+  transform:translateX(-50%);
+  font-family:var(--cmp-font);font-size:9.5px;letter-spacing:.26em;text-transform:uppercase;
+  color:var(--cmp-label);pointer-events:none;white-space:nowrap;transition:opacity .5s ease;
+}
+.compare.is-touched .compare__hint{opacity:0}   /* fades after first interaction */
+
+@media (prefers-reduced-motion: reduce){
+  .compare__handle,.compare__hint{transition:none}
+}
+/* ===== ① END COMPONENT CSS ===== */
+</style>
+</head>
+<body>
+
+<div class="demo">
+  <h1>Before / after slider</h1>
+  <p>Drag anywhere on the image, or focus the handle and use ← → (Shift for bigger steps, Home / End to jump).</p>
+
+  <!-- ===== ② COMPONENT HTML — COPY FROM HERE =====
+       data-compare        marks the element for init (required)
+       data-start="52"     opening split position, 0–100 (optional, default 52)
+       data-before/after   chip labels; omit either to hide that chip
+       data-hint="Drag"    hint under the handle; omit to hide
+  -->
+  <div class="compare" data-compare data-start="52"
+       data-before="Before" data-after="After" data-hint="Drag">
+
+    <!-- AFTER = the base layer, fully visible underneath -->
+    <div class="compare__layer compare__after">
+      <img src="demo-images/after.jpg" alt="Car after paint correction: deep gloss and sharp reflections.">
+    </div>
+
+    <!-- BEFORE = the top layer, clipped by --split. aria-hidden: it duplicates the after image -->
+    <div class="compare__layer compare__before" aria-hidden="true">
+      <img src="demo-images/before.jpg" alt="">
+    </div>
+
+    <!-- JS injects chips, bar, handle and hint. Nothing else to author. -->
+  </div>
+  <!-- ===== ② END COMPONENT HTML ===== -->
+</div>
+
+<div class="demo">
+  <h1>Two instances, re-themed, 16/9</h1>
+  <p>Each instance is independent. Theme per instance with the CSS variables.</p>
+  <div class="demo--split">
+    <div class="compare" data-compare data-start="35" data-before="Dirty" data-after="Detailed"
+         style="--cmp-ratio:16/9;--cmp-accent:#E8A33D;--cmp-radius:12px">
+      <div class="compare__layer compare__after">
+        <img src="demo-images/after.jpg" alt="After detailing.">
+      </div>
+      <div class="compare__layer compare__before" aria-hidden="true">
+        <img src="demo-images/before.jpg" alt="">
+      </div>
+    </div>
+
+    <div class="compare" data-compare data-start="70" data-hint=""
+         style="--cmp-ratio:16/9;--cmp-accent:#9AE6B4;--cmp-radius:12px">
+      <div class="compare__layer compare__after">
+        <img src="demo-images/after.jpg" alt="After detailing.">
+      </div>
+      <div class="compare__layer compare__before" aria-hidden="true">
+        <img src="demo-images/before.jpg" alt="">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ③ COMPONENT JS — COPY FROM HERE ===== -->
+<script>
+(function () {
+  'use strict';
+  var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var CHEVRONS =
+    '<svg viewBox="0 0 30 30" aria-hidden="true">' +
+    '<path d="M12 9 L6 15 L12 21" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>' +
+    '<path d="M18 9 L24 15 L18 21" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>' +
+    '</svg>';
+
+  function init(stage) {
+    if (stage.dataset.compareReady) return;      // guard against double-init
+    stage.dataset.compareReady = '1';
+
+    var start = parseFloat(stage.dataset.start);
+    if (isNaN(start)) start = 52;
+    var split = start, dragging = false, touched = false;
+
+    // --- build the controls so the markup stays minimal ---
+    function chip(kind, text) {
+      if (!text) return;
+      var s = document.createElement('span');
+      s.className = 'compare__chip compare__chip--' + kind;
+      s.textContent = text;
+      stage.appendChild(s);
+    }
+    chip('before', stage.dataset.before);
+    chip('after',  stage.dataset.after);
+
+    var bar = document.createElement('div');
+    bar.className = 'compare__bar';
+    stage.appendChild(bar);
+
+    var handle = document.createElement('div');
+    handle.className = 'compare__handle';
+    handle.setAttribute('role', 'slider');
+    handle.setAttribute('tabindex', '0');
+    handle.setAttribute('aria-label', stage.dataset.ariaLabel ||
+      'Drag to compare the before and after images');
+    handle.setAttribute('aria-valuemin', '0');
+    handle.setAttribute('aria-valuemax', '100');
+    handle.innerHTML = CHEVRONS;
+    stage.appendChild(handle);
+
+    var hintText = 'hint' in stage.dataset ? stage.dataset.hint : 'Drag';
+    if (hintText) {
+      var hint = document.createElement('span');
+      hint.className = 'compare__hint';
+      hint.setAttribute('aria-hidden', 'true');
+      hint.textContent = hintText;
+      stage.appendChild(hint);
+    }
+
+    // --- core ---
+    function set(v) {
+      split = Math.max(0, Math.min(100, v));
+      stage.style.setProperty('--split', split + '%');
+      handle.setAttribute('aria-valuenow', Math.round(split));
+      handle.setAttribute('aria-valuetext', Math.round(split) + '% before');
+    }
+    function fromEvent(e) {
+      var r = stage.getBoundingClientRect();
+      set(((e.clientX - r.left) / r.width) * 100);
+    }
+    function markTouched() {
+      if (!touched) { touched = true; stage.classList.add('is-touched'); }
+    }
+    set(split);
+
+    stage.addEventListener('pointerdown', function (e) {
+      dragging = true;
+      markTouched();
+      stage.classList.add('is-dragging');
+      try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+      fromEvent(e);
+    });
+    stage.addEventListener('pointermove', function (e) { if (dragging) fromEvent(e); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
+      stage.addEventListener(ev, function () {
+        dragging = false;
+        stage.classList.remove('is-dragging');
+      });
+    });
+
+    handle.addEventListener('focus', markTouched);
+    handle.addEventListener('keydown', function (e) {
+      var step = e.shiftKey ? 12 : 4;
+      if (e.key === 'ArrowLeft')  { set(split - step); markTouched(); e.preventDefault(); }
+      if (e.key === 'ArrowRight') { set(split + step); markTouched(); e.preventDefault(); }
+      if (e.key === 'Home')       { set(0);   markTouched(); e.preventDefault(); }
+      if (e.key === 'End')        { set(100); markTouched(); e.preventDefault(); }
+    });
+
+    // --- discoverability: one slow sweep the first time it is seen ---
+    // Without this most visitors never realise the image is draggable.
+    if (REDUCED) return;
+    var swept = false;
+    function sweep() {
+      if (swept || touched) return;
+      swept = true;
+      var from = Math.min(100, start + 24), to = start, t0 = null, DUR = 1400;
+      set(from);
+      setTimeout(function () {
+        requestAnimationFrame(function step(ts) {
+          if (touched) { set(to); return; }         // user beat the animation
+          if (t0 === null) t0 = ts;
+          var p = Math.min((ts - t0) / DUR, 1);
+          set(from + (to - from) * (1 - Math.pow(1 - p, 3)));   // easeOutCubic
+          if (p < 1) requestAnimationFrame(step);
+        });
+      }, 700);
+    }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { sweep(); io.disconnect(); }
+        });
+      }, { threshold: 0.35 });
+      io.observe(stage);
+    } else { sweep(); }
+  }
+
+  function initAll(root) {
+    (root || document).querySelectorAll('[data-compare]').forEach(init);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { initAll(); });
+  } else { initAll(); }
+
+  window.BeforeAfter = { init: init, initAll: initAll };   // for dynamic content
+})();
+</script>
+<!-- ===== ③ END COMPONENT JS ===== -->
+
+</body>
+</html>

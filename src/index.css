@@ -163,6 +163,164 @@
   }
 }
 
+/* ---- Before / after compare slider ------------------------------------- */
+/* Ported from the standalone before-after-slider component, retheme only:
+   site tokens in place of its blue, mono type, square corners. */
+
+.compare {
+  --cmp-accent: var(--color-ember-500);
+  --cmp-bar: var(--color-bone);
+  --cmp-icon: var(--color-bone);
+  --cmp-label: var(--color-muted);
+  --cmp-chip-bg: rgba(8, 8, 10, 0.6);
+  --cmp-chip-br: rgba(245, 243, 240, 0.18);
+  --cmp-handle-bg: rgba(8, 8, 10, 0.45);
+  --cmp-handle-br: rgba(245, 243, 240, 0.55);
+  --cmp-ratio: 16/10;
+
+  --split: 52%;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: var(--cmp-ratio);
+  background: var(--color-surface);
+  border: 1px solid rgba(245, 243, 240, 0.1);
+  cursor: ew-resize;
+  /* Vertical page scrolling still belongs to the browser. */
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Stage shape. Taller than wide on a phone, letterboxed on a desktop — one
+   fixed ratio either crops the subject to a strip on mobile or stands 800px
+   tall at full content width.
+
+   Kept here rather than as Tailwind arbitrary utilities: `[--cmp-ratio:4/5]`
+   is mis-parsed because `/` is Tailwind's modifier separator, and the plain
+   number form silently generated no rule either. */
+.compare--responsive { --cmp-ratio: 4 / 5; }
+
+@media (min-width: 640px) {
+  .compare--responsive { --cmp-ratio: 3 / 2; }
+}
+
+@media (min-width: 1024px) {
+  .compare--responsive { --cmp-ratio: 2 / 1; }
+}
+
+.compare__layer {
+  position: absolute;
+  inset: 0;
+}
+
+.compare__layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.compare__before {
+  clip-path: inset(0 calc(100% - var(--split)) 0 0);
+}
+
+.compare__chip {
+  position: absolute;
+  top: 16px;
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  border: 1px solid var(--cmp-chip-br);
+  background: var(--cmp-chip-bg);
+  backdrop-filter: blur(6px);
+  color: var(--cmp-label);
+  pointer-events: none;
+}
+
+.compare__chip--before { left: 16px; }
+.compare__chip--after { right: 16px; }
+
+.compare__bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--split);
+  width: 1px;
+  z-index: 2;
+  background: var(--cmp-bar);
+  box-shadow: 0 0 22px rgba(225, 29, 42, 0.55);
+  pointer-events: none;
+}
+
+.compare__handle {
+  position: absolute;
+  top: 50%;
+  left: var(--split);
+  z-index: 3;
+  width: 58px;
+  height: 58px;
+  margin: -29px 0 0 -29px;
+  border: 1px solid var(--cmp-handle-br);
+  background: var(--cmp-handle-bg);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  cursor: grab;
+  touch-action: none;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s, background 0.3s;
+}
+
+.compare__handle:hover,
+.compare__handle:focus-visible {
+  transform: scale(1.08);
+  border-color: var(--cmp-accent);
+  background: rgba(225, 29, 42, 0.14);
+}
+
+.compare.is-dragging .compare__handle {
+  cursor: grabbing;
+  transform: scale(0.94);
+}
+
+.compare__handle svg {
+  width: 28px;
+  height: 28px;
+  color: var(--cmp-icon);
+  pointer-events: none;
+}
+
+.compare__hint {
+  position: absolute;
+  top: calc(50% + 44px);
+  left: var(--split);
+  z-index: 3;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--cmp-label);
+  pointer-events: none;
+  white-space: nowrap;
+  transition: opacity 0.5s ease;
+}
+
+.compare.is-touched .compare__hint {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .compare__handle,
+  .compare__hint {
+    transition: none;
+  }
+}
+
 /* ---- CTA --------------------------------------------------------------- */
 
 .cta-primary {
