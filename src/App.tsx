@@ -1,7 +1,7 @@
 import { Hero } from './hero/Hero'
 import { Specification } from './specs/Specification'
 import { Airframe } from './airframe/Airframe'
-import { AirframeVideo } from './airframe/AirframeVideo'
+import { AirframeStatement } from './airframe/AirframeStatement'
 import { Avionics } from './avionics/Avionics'
 import { SPECS } from './specs/specData'
 
@@ -11,7 +11,7 @@ export default function App() {
       <Hero />
       <Specification />
       <Airframe />
-      <AirframeVideo />
+      <AirframeStatement />
       <Avionics />
 
       <footer className="border-t border-white/8 bg-void py-8">
